@@ -1,6 +1,6 @@
 # workbuddy_auto_checkin
 
-WorkBuddy「Buddy 加油站」的每日自动化：**签到领积分**、**派猫猫旅行并领回礼物**，结果推送到飞书。
+WorkBuddy「Buddy 加油站」的每日自动化：**签到领积分**、**派猫猫旅行并领回礼物**，结果推送到微信（pushplus；未配置时回退飞书）。
 
 跑在 GitHub Actions 上，按 cron 每天定时执行，不需要任何常开设备。
 
@@ -90,11 +90,13 @@ WorkBuddy「Buddy 加油站」的每日自动化：**签到领积分**、**派�
 - 网页下载：你的仓库页 → 绿色 **Code** 按钮 → **Download ZIP** → 解压
 - 或用 git：`git clone https://github.com/FXmonkey/workbuddy_auto_checkin.git`
 
-### 第 3 步：拿一个飞书机器人地址
+### 第 3 步：拿一个 pushplus token（推送到微信）
 
-1. 在飞书里建一个群（只有你自己也行）
-2. 群设置 → **群机器人** → **添加机器人** → **自定义机器人**
-3. 复制它给你的地址，形如 `https://open.feishu.cn/open-apis/bot/v2/hook/xxxxxxxx`
+1. 打开 [pushplus 推送加](https://www.pushplus.plus/) 并用微信扫码登录
+2. 在「一对一消息」页面复制 **用户Token**（32 位十六进制字符串）
+3. 确保微信已关注并激活 pushplus 公众号，否则收不到消息
+
+> 仍想用飞书也可以：把 `PUSHPLUS_TOKEN` 换成 `FEISHU_WEBHOOK`（飞书自定义机器人地址），脚本会自动回退到飞书。
 
 ### 第 4 步：导出登录凭证（二选一）
 
@@ -138,10 +140,10 @@ python refresh_token.py
 | Name | Secret 里填什么 |
 | --- | --- |
 | `WB_ACCESS_TOKEN` | 第 4 步方式 B 复制的那串字符 |
-| `FEISHU_WEBHOOK` | 第 3 步拿到的飞书机器人地址 |
+| `PUSHPLUS_TOKEN` | 第 3 步拿到的 pushplus 用户Token |
 
-> 方式 A 已经自动写入 `WB_ACCESS_TOKEN` 的，这里只需要再填 `FEISHU_WEBHOOK` 一条。
-> 填完这个页面应该能看到两条记录（如上面截图所示）。
+> 方式 A 已经自动写入 `WB_ACCESS_TOKEN` 的，这里只需要再填 `PUSHPLUS_TOKEN` 一条。
+> 填完这个页面应该能看到两条记录。
 
 ### 第 6 步：手动跑一次验证
 
@@ -159,7 +161,8 @@ python refresh_token.py
 | 变量 | 必填 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `WB_ACCESS_TOKEN` | 是 | — | 访问令牌。缺失则直接退出（exit 2） |
-| `FEISHU_WEBHOOK` | 建议 | — | 飞书自定义机器人地址。缺失则不推送，仅打印日志 |
+| `PUSHPLUS_TOKEN` | 建议 | — | pushplus 用户Token，推送结果到微信。配置后优先使用 |
+| `FEISHU_WEBHOOK` | 否 | — | 飞书自定义机器人地址；未配置 `PUSHPLUS_TOKEN` 时作为回退。两者都缺失则不推送，仅打印日志 |
 | `WB_ENDPOINT` | 否 | `https://copilot.tencent.com` | 接口地址 |
 | `WB_RESULT_FILE` | 否 | — | 写入 Markdown 汇总表，供 Actions 的 step summary 使用 |
 
